@@ -24,6 +24,7 @@ var() MenuSprite DefaultLine;
 var() MenuButtonText Done;
 
 var SWRCFix SWRCFix;
+var transient ModSettingsMenuBase ActiveSettingsPanel;
 
 simulated function Init(string Args)
 {
@@ -41,6 +42,20 @@ simulated function Init(string Args)
 	}
 
 	RefreshModList();
+}
+
+simulated event DrawMenu(Canvas C, bool HasFocus)
+{
+	Super.DrawMenu(C, HasFocus);
+
+	if(ActiveSettingsPanel != None)
+		ActiveSettingsPanel.DrawMenu(C, false);
+}
+
+simulated function DestroyMenu()
+{
+	DestroyActiveSettingsPanel();
+	Super.DestroyMenu();
 }
 
 simulated function RefreshModList()
@@ -66,14 +81,16 @@ simulated function RefreshModList()
 			ModNames = "";
 		}
 
-		if(ModName != "")
+		if(ModName != "" && !(ModName ~= "Mod"))
 			ModSelector.Items[ModSelector.Items.Length] = ModName;
 	}
 
 	if(ModSelector.Items.Length == 0)
 	{
+		DestroyActiveSettingsPanel();
 		SelectedModLabel.Text = "";
-		PlaceholderText.Text = "NO MODS ARE LOADED";
+		PlaceholderText.Text = "NO NATIVE MODS ARE LOADED";
+		PlaceholderText.bHidden = 0;
 		SetRestoreDefaultsEnabled(false);
 		return;
 	}
@@ -101,17 +118,43 @@ simulated function ChangeSelectedMod(int Delta)
 
 simulated function RefreshSelectedMod()
 {
-	SelectedModLabel.Text = ModSelector.Items[ModSelector.Current];
+	local string ModName;
+	local class<ModSettingsMenuBase> SettingsMenuClass;
 
-	if(SelectedModLabel.Text == "Mod")
+	DestroyActiveSettingsPanel();
+	ModName = ModSelector.Items[ModSelector.Current];
+	SelectedModLabel.Text = ModName;
+	PlaceholderText.bHidden = 0;
+	SettingsMenuClass = SWRCFix.GetModSettingsMenuClass(ModName);
+
+	if(SettingsMenuClass != None)
 	{
-		PlaceholderText.Text = "OPTIONS REMAIN ON GAME PAGE";
-		SetRestoreDefaultsEnabled(true);
+		ActiveSettingsPanel = Spawn(SettingsMenuClass, Owner);
+		if(ActiveSettingsPanel == None)
+		{
+			Warn("Unable to create settings panel for" @ ModName);
+			PlaceholderText.Text = "SETTINGS PANEL COULD NOT BE CREATED";
+			SetRestoreDefaultsEnabled(false);
+			return;
+		}
+
+		ActiveSettingsPanel.Init(ModName);
+		PlaceholderText.bHidden = 1;
+		SetRestoreDefaultsEnabled(false);
 	}
 	else
 	{
 		PlaceholderText.Text = "NO OPTIONS AVAILABLE";
 		SetRestoreDefaultsEnabled(false);
+	}
+}
+
+simulated function DestroyActiveSettingsPanel()
+{
+	if(ActiveSettingsPanel != None)
+	{
+		ActiveSettingsPanel.Destroy();
+		ActiveSettingsPanel = None;
 	}
 }
 

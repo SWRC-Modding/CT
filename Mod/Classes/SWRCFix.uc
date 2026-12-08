@@ -9,6 +9,11 @@ struct MPPawnHudArmsShaderPair{
 	var Material HudArms;
 };
 
+struct ModSettingsMenuRegistration{
+	var string ModName;
+	var class<ModSettingsMenuBase> MenuClass;
+};
+
 var() config array<MPPawnHudArmsShaderPair> MPCloneHudArmsShaders;
 var() config array<MPPawnHudArmsShaderPair> MPTrandoHudArmsShaders;
 
@@ -26,6 +31,7 @@ var() config bool    EditorLoadMRUOnStart;
 var() config bool    DisableWindowPositionVerification;
 
 var transient string LoadedNativeModNames;
+var transient array<ModSettingsMenuRegistration> ModSettingsMenuRegistry;
 
 var FunctionOverride CTPlayerEndZoomOverride;
 var FunctionOverride CTPlayerResetFOVOverride;
@@ -39,6 +45,50 @@ var FunctionOverride MenuBaseOverlayMenuClassOverride;
 var FunctionOverride MenuBaseGotoMenuClassOverride;
 
 var FunctionOverride MPPawnSetHudArmTextureOverride;
+
+simulated function RegisterModSettingsMenu(string ModName, class<ModSettingsMenuBase> MenuClass)
+{
+	local int i;
+
+	if(ModName == "")
+	{
+		Warn("Cannot register a mod settings menu without a mod name");
+		return;
+	}
+
+	if(MenuClass == None)
+	{
+		Warn("Cannot register an empty mod settings menu class for" @ ModName);
+		return;
+	}
+
+	for(i = 0; i < ModSettingsMenuRegistry.Length; ++i)
+	{
+		if(ModSettingsMenuRegistry[i].ModName ~= ModName)
+		{
+			ModSettingsMenuRegistry[i].MenuClass = MenuClass;
+			return;
+		}
+	}
+
+	ModSettingsMenuRegistry.Length = ModSettingsMenuRegistry.Length + 1;
+	i = ModSettingsMenuRegistry.Length - 1;
+	ModSettingsMenuRegistry[i].ModName = ModName;
+	ModSettingsMenuRegistry[i].MenuClass = MenuClass;
+}
+
+simulated function class<ModSettingsMenuBase> GetModSettingsMenuClass(string ModName)
+{
+	local int i;
+
+	for(i = 0; i < ModSettingsMenuRegistry.Length; ++i)
+	{
+		if(ModSettingsMenuRegistry[i].ModName ~= ModName)
+			return ModSettingsMenuRegistry[i].MenuClass;
+	}
+
+	return None;
+}
 
 event InitScript()
 {

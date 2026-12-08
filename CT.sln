@@ -12,6 +12,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CT", "CT\CT.vcxproj", "{FB8
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "OpenGLDrv", "OpenGLDrv\OpenGLDrv.vcxproj", "{B6408F1F-EE78-4EB0-85D7-63550A97686A}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TestMod", "TestMod\TestMod.vcxproj", "{AE28A866-DA3A-45B5-A0D9-DBDA10D61B5A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Default = Debug|Default
@@ -38,6 +40,10 @@ Global
 		{B6408F1F-EE78-4EB0-85D7-63550A97686A}.Debug|Default.Build.0 = Debug|Win32
 		{B6408F1F-EE78-4EB0-85D7-63550A97686A}.Release|Default.ActiveCfg = Release|Win32
 		{B6408F1F-EE78-4EB0-85D7-63550A97686A}.Release|Default.Build.0 = Release|Win32
+		{AE28A866-DA3A-45B5-A0D9-DBDA10D61B5A}.Debug|Default.ActiveCfg = Debug|Win32
+		{AE28A866-DA3A-45B5-A0D9-DBDA10D61B5A}.Debug|Default.Build.0 = Debug|Win32
+		{AE28A866-DA3A-45B5-A0D9-DBDA10D61B5A}.Release|Default.ActiveCfg = Release|Win32
+		{AE28A866-DA3A-45B5-A0D9-DBDA10D61B5A}.Release|Default.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

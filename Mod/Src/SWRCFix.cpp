@@ -63,7 +63,7 @@ static void InitializeNativePlugins()
 					continue;
 				}
 
-				const FString InitName = FString("Init") + PackageName;
+				const FString InitName = FString("Init");
 				void(CDECL*InitPlugin)(void) = static_cast<void(CDECL*)(void)>(appGetDllExport(PluginDLL, *InitName));
 				if(!InitPlugin)
 				{

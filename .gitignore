@@ -22,6 +22,8 @@
 *.lib
 *.exe
 *.htm
+*.recipe
+*.vcxproj.user
 
 # ctags
 tags

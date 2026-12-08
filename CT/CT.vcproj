@@ -3,7 +3,7 @@
 	ProjectType="Visual C++"
 	Version="7.10"
 	Name="CT"
-	ProjectGUID="{D7878929-5402-468A-811D-1591523609F3}"
+	ProjectGUID="{31490723-B8AD-4E0B-874E-7C1E6A1DC6C6}"
 	RootNamespace="CT">
 	<Platforms>
 		<Platform

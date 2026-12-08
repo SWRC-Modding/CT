@@ -11,4 +11,6 @@ LINK_LIB(TestMod)
 #endif
 #endif
 
+#include "TestModClasses.h"
+
 extern "C" TESTMOD_API void CDECL Init(void);

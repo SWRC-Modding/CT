@@ -6,6 +6,80 @@
 
 USWRCFix* USWRCFix::Instance = NULL;
 UBOOL USWRCFix::RenderingReady = 0;
+static UBOOL NativePluginsInitialized = 0;
+
+static void SetLoadedNativeModNames(const TArray<FString>& NativeMods)
+{
+	FString SerializedNames;
+
+	for(INT i = 0; i < NativeMods.Num(); ++i)
+	{
+		if(i > 0)
+			SerializedNames += "|";
+
+		SerializedNames += NativeMods[i];
+	}
+
+	UStrProperty* Property = FindField<UStrProperty>(USWRCFix::Instance->GetClass(), "LoadedNativeModNames");
+	if(!Property)
+	{
+		debugf(NAME_Error, "SWRCFix LoadedNativeModNames property not found");
+		return;
+	}
+
+	*reinterpret_cast<FString*>(Property->GetAddress(USWRCFix::Instance, 0)) = SerializedNames;
+}
+
+static void InitializeNativePlugins()
+{
+	if(NativePluginsInitialized)
+		return;
+
+	NativePluginsInitialized = 1;
+
+	TArray<FString> LoadedMods;
+	LoadedMods.AddItem("Mod");
+
+	if(GConfig)
+	{
+		FConfigSection* Section = GConfig->GetSectionPrivate("Engine.GameEngine", 0, 0);
+
+		if(Section)
+		{
+			TArray<FConfigString> Plugins;
+			Section->MultiFind("NativePlugins", Plugins);
+
+			for(INT i = 0; i < Plugins.Num(); ++i)
+			{
+				const FString PackageName = Plugins[i];
+				if(PackageName.Len() == 0)
+					continue;
+
+				const FString DllName = PackageName + ".dll";
+				void* PluginDLL = appGetDllHandle(*DllName);
+				if(!PluginDLL)
+				{
+					debugf(NAME_Warning, "Native plugin %s: failed to load %s", *PackageName, *DllName);
+					continue;
+				}
+
+				const FString InitName = FString("Init") + PackageName;
+				void(CDECL*InitPlugin)(void) = static_cast<void(CDECL*)(void)>(appGetDllExport(PluginDLL, *InitName));
+				if(!InitPlugin)
+				{
+					debugf(NAME_Log, "Native plugin %s has no init", *PackageName);
+					continue;
+				}
+
+				debugf(NAME_Log, "Initializing native plugin %s", *PackageName);
+				InitPlugin();
+				LoadedMods.AddUniqueItem(PackageName);
+			}
+		}
+	}
+
+	SetLoadedNativeModNames(LoadedMods);
+}
 
 void CDECL InitSWRCFix(void)
 {
@@ -20,6 +94,8 @@ void CDECL InitSWRCFix(void)
 		USWRCFix::Instance->AddToRoot(); // This object should never be garbage collected
 		USWRCFix::Instance->Init();
 	}
+
+    InitializeNativePlugins();
 
 	USWRCFix::RenderingReady = !GIsEditor;
 }

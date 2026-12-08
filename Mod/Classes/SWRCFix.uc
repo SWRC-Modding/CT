@@ -1,4 +1,4 @@
-class SWRCFix extends Object config native transient;
+class SWRCFix extends Object config(user) native transient;
 
 #exec OBJ LOAD FILE="Properties.u"
 #exec OBJ LOAD FILE="CloneTextures.utx"
@@ -24,6 +24,8 @@ var() config bool    EnableCustomMenu;
 var() config bool    EnableEditorSelectionFix;
 var() config bool    EditorLoadMRUOnStart;
 var() config bool    DisableWindowPositionVerification;
+
+var transient string LoadedNativeModNames;
 
 var FunctionOverride CTPlayerEndZoomOverride;
 var FunctionOverride CTPlayerResetFOVOverride;
@@ -227,6 +229,18 @@ event SetFOV(PlayerController Player, float NewFOV)
 	SetViewFOV(Player);
 }
 
+simulated function RestoreModDefaults(PlayerController Player)
+{
+	FpsLimit = default.FpsLimit;
+	FOV = default.FOV;
+	HudArmsFOVFactor = default.HudArmsFOVFactor;
+	AutoFOV = default.AutoFOV;
+	ViewShake = default.ViewShake;
+
+	SaveConfig();
+	SetViewFOV(Player);
+}
+
 // View shake
 
 function PlayerControllerShakeView(float InTime, float SustainTime, float OutTime, float XMag, float YMag, float ZMag, float YawMag, float PitchMag, float Frequency)
@@ -253,6 +267,12 @@ simulated function MenuBaseCallMenuClass(String MenuClassName, optional String A
 
 	if(MenuClassName == "XInterfaceCTMenus.CTGameOptionsPCMenu")
 		MenuClassName = "Mod.ModGameOptionsMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTSoundOptionsPCMenu")
+		MenuClassName = "Mod.ModSoundOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTGraphicsOptionsPCMenu")
+		MenuClassName = "Mod.ModGraphicsOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTControlsOptionsPCMenu")
+		MenuClassName = "Mod.ModControlsOptionsPCMenu";
 
 	Menu = MenuBase(MenuBaseCallMenuClassOverride.CurrentSelf);
 
@@ -265,6 +285,12 @@ simulated function MenuBaseOverlayMenuClass(String MenuClassName, optional Strin
 
 	if(MenuClassName == "XInterfaceCTMenus.CTGameOptionsPCMenu")
 		MenuClassName = "Mod.ModGameOptionsMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTSoundOptionsPCMenu")
+		MenuClassName = "Mod.ModSoundOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTGraphicsOptionsPCMenu")
+		MenuClassName = "Mod.ModGraphicsOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTControlsOptionsPCMenu")
+		MenuClassName = "Mod.ModControlsOptionsPCMenu";
 
 	Menu = MenuBase(MenuBaseOverlayMenuClassOverride.CurrentSelf);
 
@@ -277,6 +303,12 @@ simulated function MenuBaseGotoMenuClass(String MenuClassName, optional String A
 
 	if(MenuClassName == "XInterfaceCTMenus.CTGameOptionsPCMenu")
 		MenuClassName = "Mod.ModGameOptionsMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTSoundOptionsPCMenu")
+		MenuClassName = "Mod.ModSoundOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTGraphicsOptionsPCMenu")
+		MenuClassName = "Mod.ModGraphicsOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTControlsOptionsPCMenu")
+		MenuClassName = "Mod.ModControlsOptionsPCMenu";
 
 	Menu = MenuBase(MenuBaseGotoMenuClassOverride.CurrentSelf);
 

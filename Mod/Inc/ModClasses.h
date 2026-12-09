@@ -44,7 +44,7 @@ struct MOD_API FMPPawnHudArmsShaderPair
     class UMaterial* HudArms;
 };
 
-struct MOD_API FModSettingsMenuRegistration
+struct MOD_API FModOptionsMenuRegistration
 {
     FStringNoInit ModName;
     class UClass* MenuClass;
@@ -69,7 +69,7 @@ public:
     BITFIELD EditorLoadMRUOnStart:1;
     BITFIELD DisableWindowPositionVerification:1;
     FStringNoInit LoadedNativeModNames GCC_PACK(4);
-    TArrayNoInit<FModSettingsMenuRegistration> ModSettingsMenuRegistry;
+    TArrayNoInit<FModOptionsMenuRegistration> ModOptionsMenuRegistry;
     class UFunctionOverride* CTPlayerEndZoomOverride;
     class UFunctionOverride* CTPlayerResetFOVOverride;
     class UFunctionOverride* PlayerControllerShakeViewOverride;

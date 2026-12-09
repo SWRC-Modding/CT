@@ -7,16 +7,14 @@ event InitScript()
 {
 	local SWRCFix ModLoader;
 
-	Log("TestMod InitScript called");
-
 	ModLoader = SWRCFix(FindObject("Transient.SWRCFixInstance", class'SWRCFix'));
 	if(ModLoader == None)
 	{
-		Warn("TestMod: SWRCFix instance is unavailable; settings panel was not registered");
+		Warn("TestMod: SWRCFix instance is unavailable; options menu was not registered");
 		return;
 	}
 
-	ModLoader.RegisterModSettingsMenu("TestMod", class'TestModSettingsPanel');
+	ModLoader.RegisterModOptionsMenu("TestMod", class'TestModMenu');
 }
 
 cpptext

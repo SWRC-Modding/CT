@@ -9,9 +9,9 @@ struct MPPawnHudArmsShaderPair{
 	var Material HudArms;
 };
 
-struct ModSettingsMenuRegistration{
+struct ModOptionsMenuRegistration{
 	var string ModName;
-	var class<ModSettingsMenuBase> MenuClass;
+	var class<NativeModBase> MenuClass;
 };
 
 var() config array<MPPawnHudArmsShaderPair> MPCloneHudArmsShaders;
@@ -31,7 +31,7 @@ var() config bool    EditorLoadMRUOnStart;
 var() config bool    DisableWindowPositionVerification;
 
 var transient string LoadedNativeModNames;
-var transient array<ModSettingsMenuRegistration> ModSettingsMenuRegistry;
+var transient array<ModOptionsMenuRegistration> ModOptionsMenuRegistry;
 
 var FunctionOverride CTPlayerEndZoomOverride;
 var FunctionOverride CTPlayerResetFOVOverride;
@@ -46,45 +46,39 @@ var FunctionOverride MenuBaseGotoMenuClassOverride;
 
 var FunctionOverride MPPawnSetHudArmTextureOverride;
 
-simulated function RegisterModSettingsMenu(string ModName, class<ModSettingsMenuBase> MenuClass)
+simulated function RegisterModOptionsMenu(string ModName, class<NativeModBase> MenuClass)
 {
 	local int i;
 
-	if(ModName == "")
+	if(ModName == "" || MenuClass == None)
 	{
-		Warn("Cannot register a mod settings menu without a mod name");
+		Warn("Cannot register mod options without a mod name and menu class");
 		return;
 	}
 
-	if(MenuClass == None)
+	for(i = 0; i < ModOptionsMenuRegistry.Length; ++i)
 	{
-		Warn("Cannot register an empty mod settings menu class for" @ ModName);
-		return;
-	}
-
-	for(i = 0; i < ModSettingsMenuRegistry.Length; ++i)
-	{
-		if(ModSettingsMenuRegistry[i].ModName ~= ModName)
+		if(ModOptionsMenuRegistry[i].ModName ~= ModName)
 		{
-			ModSettingsMenuRegistry[i].MenuClass = MenuClass;
+			ModOptionsMenuRegistry[i].MenuClass = MenuClass;
 			return;
 		}
 	}
 
-	ModSettingsMenuRegistry.Length = ModSettingsMenuRegistry.Length + 1;
-	i = ModSettingsMenuRegistry.Length - 1;
-	ModSettingsMenuRegistry[i].ModName = ModName;
-	ModSettingsMenuRegistry[i].MenuClass = MenuClass;
+	ModOptionsMenuRegistry.Length = ModOptionsMenuRegistry.Length + 1;
+	i = ModOptionsMenuRegistry.Length - 1;
+	ModOptionsMenuRegistry[i].ModName = ModName;
+	ModOptionsMenuRegistry[i].MenuClass = MenuClass;
 }
 
-simulated function class<ModSettingsMenuBase> GetModSettingsMenuClass(string ModName)
+simulated function class<NativeModBase> GetModOptionsMenuClass(string ModName)
 {
 	local int i;
 
-	for(i = 0; i < ModSettingsMenuRegistry.Length; ++i)
+	for(i = 0; i < ModOptionsMenuRegistry.Length; ++i)
 	{
-		if(ModSettingsMenuRegistry[i].ModName ~= ModName)
-			return ModSettingsMenuRegistry[i].MenuClass;
+		if(ModOptionsMenuRegistry[i].ModName ~= ModName)
+			return ModOptionsMenuRegistry[i].MenuClass;
 	}
 
 	return None;

@@ -25,6 +25,9 @@
 *.recipe
 *.vcxproj.user
 
+# VSCode
+/.vscode
+
 # ctags
 tags
 

@@ -1,4 +1,4 @@
-class SWRCFix extends Object config(user) native transient;
+class SWRCFix extends Object config native transient;
 
 #exec OBJ LOAD FILE="Properties.u"
 #exec OBJ LOAD FILE="CloneTextures.utx"
@@ -267,11 +267,11 @@ event SetFOV(PlayerController Player, float NewFOV)
 
 simulated function RestoreModDefaults(PlayerController Player)
 {
-	FpsLimit = default.FpsLimit;
-	FOV = default.FOV;
-	HudArmsFOVFactor = default.HudArmsFOVFactor;
-	AutoFOV = default.AutoFOV;
-	ViewShake = default.ViewShake;
+	FpsLimit = 60.0;
+	FOV = 85.0;
+	HudArmsFOVFactor = 1.0;
+	AutoFOV = true;
+	ViewShake = 1.0;
 
 	SaveConfig();
 	SetViewFOV(Player);

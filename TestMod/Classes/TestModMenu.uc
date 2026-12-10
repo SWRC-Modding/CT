@@ -1,9 +1,9 @@
-class TestModMenu extends NativeModBase;
+class TestModMenu extends ModMenuBase;
 
 var array<string> Option1Presets;
 var array<string> Option2Presets;
 
-static function PopulateModOptions(ModModsMenu ModMenu)
+static function PopulateModOptions(ModsMenu ModMenu)
 {
 	local TestMod TestModConfig;
 	local int Option1Current;
@@ -25,7 +25,7 @@ static function PopulateModOptions(ModModsMenu ModMenu)
 	ModMenu.AddModOption(1, "OPTION 2", int(TestModConfig.Option2), default.Option2Presets);
 }
 
-static function OnModOptionChanged(ModModsMenu ModMenu, int OptionIndex, int Current, string Value)
+static function OnModOptionChanged(ModsMenu ModMenu, int OptionIndex, int Current, string Value)
 {
 	local TestMod TestModConfig;
 
@@ -47,6 +47,22 @@ static function OnModOptionChanged(ModModsMenu ModMenu, int OptionIndex, int Cur
 			break;
 	}
 
+	TestModConfig.SaveConfig();
+}
+
+static function RestoreModDefaults(ModsMenu ModMenu)
+{
+	local TestMod TestModConfig;
+
+	TestModConfig = TestMod(FindObject("Transient.TestModInstance", class'TestMod'));
+	if(TestModConfig == None)
+	{
+		Warn("TestModMenu could not find the TestMod instance");
+		return;
+	}
+
+	TestModConfig.Option1 = class'TestMod'.default.Option1;
+	TestModConfig.Option2 = class'TestMod'.default.Option2;
 	TestModConfig.SaveConfig();
 }
 

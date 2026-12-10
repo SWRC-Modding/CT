@@ -7,7 +7,7 @@ simulated function ModsSelected()
 	if ( bRemapping )
 		return;
 
-	GotoMenuClass("Mod.ModModsMenu");
+	GotoMenuClass("Mod.ModsMenu");
 }
 
 defaultproperties

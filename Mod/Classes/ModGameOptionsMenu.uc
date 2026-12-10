@@ -362,7 +362,7 @@ simulated function ControlsSelected()
 
 simulated function ModsSelected()
 {
-	GotoMenuClass("Mod.ModModsMenu");
+	GotoMenuClass("Mod.ModsMenu");
 }
 
 simulated function RestoreToDefaultSelected()

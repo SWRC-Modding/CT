@@ -11,7 +11,7 @@ struct MPPawnHudArmsShaderPair{
 
 struct ModOptionsMenuRegistration{
 	var string ModName;
-	var class<NativeModBase> MenuClass;
+	var class<ModMenuBase> MenuClass;
 };
 
 var() config array<MPPawnHudArmsShaderPair> MPCloneHudArmsShaders;
@@ -45,7 +45,7 @@ var FunctionOverride MenuBaseGotoMenuClassOverride;
 
 var FunctionOverride MPPawnSetHudArmTextureOverride;
 
-simulated function RegisterModOptionsMenu(string ModName, class<NativeModBase> MenuClass)
+simulated function RegisterModOptionsMenu(string ModName, class<ModMenuBase> MenuClass)
 {
 	local int i;
 
@@ -61,7 +61,7 @@ simulated function RegisterModOptionsMenu(string ModName, class<NativeModBase> M
 	ModOptionsMenuRegistry[i].MenuClass = MenuClass;
 }
 
-simulated function class<NativeModBase> GetModOptionsMenuClass(string ModName)
+simulated function class<ModMenuBase> GetModOptionsMenuClass(string ModName)
 {
 	local int i;
 

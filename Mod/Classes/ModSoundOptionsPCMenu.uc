@@ -4,7 +4,7 @@ var() MenuButtonText Mods;
 
 simulated function ModsSelected()
 {
-	GotoMenuClass("Mod.ModModsMenu");
+	GotoMenuClass("Mod.ModsMenu");
 }
 
 defaultproperties

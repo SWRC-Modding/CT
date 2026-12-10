@@ -7,7 +7,7 @@ simulated function ModsSelected()
 	if ( Apply.bHidden == 0 )
 		ApplySelected();
 	else
-		GotoMenuClass("Mod.ModModsMenu");
+		GotoMenuClass("Mod.ModsMenu");
 }
 
 defaultproperties

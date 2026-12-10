@@ -1,11 +1,11 @@
-class SWRCFixMenu extends NativeModBase;
+class SWRCFixMenu extends ModMenuBase;
 
 var array<string> FPSPresets;
 var array<string> FOVPresets;
 var array<string> HudArmsFOVPresets;
 var array<string> ViewShakePresets;
 
-static function PopulateModOptions(ModModsMenu ModMenu)
+static function PopulateModOptions(ModsMenu ModMenu)
 {
 	local SWRCFix SWRCFixConfig;
 	local int Current;
@@ -72,7 +72,7 @@ static function int AddCustomFloatOptionValues(float Value, out array<string> Op
 	return ValueIndex;
 }
 
-static function OnModOptionChanged(ModModsMenu ModMenu, int OptionIndex, int Current, string Value)
+static function OnModOptionChanged(ModsMenu ModMenu, int OptionIndex, int Current, string Value)
 {
 	local SWRCFix SWRCFixConfig;
 
@@ -116,6 +116,20 @@ static function OnModOptionChanged(ModModsMenu ModMenu, int OptionIndex, int Cur
 		SWRCFixConfig.ViewShake = float(Value);
 		SWRCFixConfig.SaveConfig();
 	}
+}
+
+static function RestoreModDefaults(ModsMenu ModMenu)
+{
+	local SWRCFix SWRCFixConfig;
+
+	SWRCFixConfig = SWRCFix(FindObject("Transient.SWRCFixInstance", class'SWRCFix'));
+	if(SWRCFixConfig == None)
+	{
+		Warn("SWRCFixMenu could not find the SWRCFix instance");
+		return;
+	}
+
+	SWRCFixConfig.RestoreModDefaults(ModMenu.GetPlayerOwner());
 }
 
 defaultproperties

@@ -1,4 +1,4 @@
-class ModModsMenu extends MenuTemplateTitled;
+class ModsMenu extends MenuTemplateTitled;
 
 var() MenuText Label;
 var() MenuText ModsLabel;
@@ -27,7 +27,7 @@ var() MenuSprite DefaultLine;
 var() MenuButtonText Done;
 
 var SWRCFix SWRCFix;
-var transient class<NativeModBase> ActiveModMenuClass;
+var transient class<ModMenuBase> ActiveModMenuClass;
 
 simulated function Init(string Args)
 {
@@ -217,9 +217,10 @@ simulated function AddModOption(int OptionIndex, string LabelText, int Current, 
 simulated function PopulateSelectedModOptions()
 {
 	local string ModName;
-	local class<NativeModBase> ModMenuClass;
+	local class<ModMenuBase> ModMenuClass;
 
 	ClearModOptions();
+	SetRestoreDefaultsEnabled(false);
 	if(ModSelector.Items.Length == 0)
 		return;
 
@@ -233,6 +234,7 @@ simulated function PopulateSelectedModOptions()
 
 	ActiveModMenuClass = ModMenuClass;
 	ModMenuClass.static.PopulateModOptions(self);
+	SetRestoreDefaultsEnabled(true);
 }
 
 simulated function ChangeModOption(int OptionIndex, int Delta)
@@ -332,8 +334,11 @@ simulated function OnModSelectorRight()
 
 simulated function RestoreToDefaultSelected()
 {
-	if(RestoreToDefault.bDisabled != 0)
-		SWRCFix.RestoreModDefaults(GetPlayerOwner());
+	if(RestoreToDefault.bDisabled == 0 && ActiveModMenuClass != None)
+	{
+		ActiveModMenuClass.static.RestoreModDefaults(self);
+		PopulateSelectedModOptions();
+	}
 }
 
 simulated function GameSelected()

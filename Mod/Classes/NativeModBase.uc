@@ -5,6 +5,6 @@ static function PopulateModOptions(ModModsMenu Menu)
 {
 }
 
-static function OnModOptionChanged(int OptionIndex, int Current)
+static function OnModOptionChanged(ModModsMenu Menu, int OptionIndex, int Current, string Value)
 {
 }

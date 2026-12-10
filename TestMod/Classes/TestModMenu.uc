@@ -1,5 +1,8 @@
 class TestModMenu extends NativeModBase;
 
+var array<string> Option1Presets;
+var array<string> Option2Presets;
+
 static function PopulateModOptions(ModModsMenu ModMenu)
 {
 	local TestMod TestModConfig;
@@ -18,11 +21,11 @@ static function PopulateModOptions(ModModsMenu ModMenu)
 	else if(Option1Current > 10)
 		Option1Current = 10;
 
-	ModMenu.AddEnumOption(0, "OPTION 1", "0.0|0.1|0.2|0.3|0.4|0.5|0.6|0.7|0.8|0.9|1.0", Option1Current);
-	ModMenu.AddEnumOption(1, "OPTION 2", "OFF|ON", int(TestModConfig.Option2));
+	ModMenu.AddModOption(0, "OPTION 1", Option1Current, default.Option1Presets);
+	ModMenu.AddModOption(1, "OPTION 2", int(TestModConfig.Option2), default.Option2Presets);
 }
 
-static function OnModOptionChanged(int OptionIndex, int Current)
+static function OnModOptionChanged(ModModsMenu ModMenu, int OptionIndex, int Current, string Value)
 {
 	local TestMod TestModConfig;
 
@@ -45,4 +48,21 @@ static function OnModOptionChanged(int OptionIndex, int Current)
 	}
 
 	TestModConfig.SaveConfig();
+}
+
+defaultproperties
+{
+	Option1Presets(0)="0.0"
+	Option1Presets(1)="0.1"
+	Option1Presets(2)="0.2"
+	Option1Presets(3)="0.3"
+	Option1Presets(4)="0.4"
+	Option1Presets(5)="0.5"
+	Option1Presets(6)="0.6"
+	Option1Presets(7)="0.7"
+	Option1Presets(8)="0.8"
+	Option1Presets(9)="0.9"
+	Option1Presets(10)="1.0"
+	Option2Presets(0)="OFF"
+	Option2Presets(1)="ON"
 }

@@ -48,30 +48,13 @@ simulated function Init(string Args)
 
 simulated function RefreshModList()
 {
-	local string ModNames;
-	local string ModName;
-	local int SeparatorIndex;
-
+	local int i;
 	SetRestoreDefaultsEnabled(false);
 	ModSelector.Items.Length = 0;
-	ModNames = SWRCFix.LoadedNativeModNames;
 
-	while(Len(ModNames) > 0)
+	for(i = 0; i < SWRCFix.ModOptionsMenuRegistry.Length; ++i)
 	{
-		SeparatorIndex = InStr(ModNames, "|");
-		if(SeparatorIndex >= 0)
-		{
-			ModName = Left(ModNames, SeparatorIndex);
-			ModNames = Mid(ModNames, SeparatorIndex + 1);
-		}
-		else
-		{
-			ModName = ModNames;
-			ModNames = "";
-		}
-
-		if(ModName != "" && !(ModName ~= "Mod"))
-			ModSelector.Items[ModSelector.Items.Length] = ModName;
+		ModSelector.Items[i] = SWRCFix.ModOptionsMenuRegistry[i].ModName;
 	}
 
 	if(ModSelector.Items.Length == 0)
@@ -135,6 +118,62 @@ simulated function BeginModOption(int OptionIndex, string LabelText, int Current
 	ModOptionRightArrows[OptionIndex].bHidden = int(bHideArrows);
 }
 
+simulated function DisableModOption(int OptionIndex)
+{
+	if(OptionIndex < 0 || OptionIndex >= NUM_MOD_OPTIONS)
+	{
+		Warn("Invalid mod option index:" @ OptionIndex);
+		return;
+	}
+
+	ModOptions[OptionIndex].bDisabled = 1;
+	ModOptions[OptionIndex].Blurred.DrawColor.R = 128;
+	ModOptions[OptionIndex].Blurred.DrawColor.G = 128;
+	ModOptions[OptionIndex].Blurred.DrawColor.B = 128;
+	ModOptions[OptionIndex].BackgroundBlurred.DrawColor.R = 128;
+	ModOptions[OptionIndex].BackgroundBlurred.DrawColor.G = 128;
+	ModOptions[OptionIndex].BackgroundBlurred.DrawColor.B = 128;
+	ModOptionLabels[OptionIndex].DrawColor.R = 128;
+	ModOptionLabels[OptionIndex].DrawColor.G = 128;
+	ModOptionLabels[OptionIndex].DrawColor.B = 128;
+	ModOptionLeftArrows[OptionIndex].bDisabled = 1;
+	ModOptionLeftArrows[OptionIndex].Blurred.DrawColor.R = 128;
+	ModOptionLeftArrows[OptionIndex].Blurred.DrawColor.G = 128;
+	ModOptionLeftArrows[OptionIndex].Blurred.DrawColor.B = 128;
+	ModOptionRightArrows[OptionIndex].bDisabled = 1;
+	ModOptionRightArrows[OptionIndex].Blurred.DrawColor.R = 128;
+	ModOptionRightArrows[OptionIndex].Blurred.DrawColor.G = 128;
+	ModOptionRightArrows[OptionIndex].Blurred.DrawColor.B = 128;
+}
+
+simulated function EnableModOption(int OptionIndex)
+{
+	if(OptionIndex < 0 || OptionIndex >= NUM_MOD_OPTIONS)
+	{
+		Warn("Invalid mod option index:" @ OptionIndex);
+		return;
+	}
+
+	ModOptions[OptionIndex].bDisabled = 0;
+	ModOptions[OptionIndex].Blurred.DrawColor.R = ButtonEnumStyle1.Blurred.DrawColor.R;
+	ModOptions[OptionIndex].Blurred.DrawColor.G = ButtonEnumStyle1.Blurred.DrawColor.G;
+	ModOptions[OptionIndex].Blurred.DrawColor.B = ButtonEnumStyle1.Blurred.DrawColor.B;
+	ModOptions[OptionIndex].BackgroundBlurred.DrawColor.R = ButtonEnumStyle1.BackgroundBlurred.DrawColor.R;
+	ModOptions[OptionIndex].BackgroundBlurred.DrawColor.G = ButtonEnumStyle1.BackgroundBlurred.DrawColor.G;
+	ModOptions[OptionIndex].BackgroundBlurred.DrawColor.B = ButtonEnumStyle1.BackgroundBlurred.DrawColor.B;
+	ModOptionLabels[OptionIndex].DrawColor.R = LabelText.DrawColor.R;
+	ModOptionLabels[OptionIndex].DrawColor.G = LabelText.DrawColor.G;
+	ModOptionLabels[OptionIndex].DrawColor.B = LabelText.DrawColor.B;
+	ModOptionLeftArrows[OptionIndex].bDisabled = 0;
+	ModOptionLeftArrows[OptionIndex].Blurred.DrawColor.R = 255;
+	ModOptionLeftArrows[OptionIndex].Blurred.DrawColor.G = 255;
+	ModOptionLeftArrows[OptionIndex].Blurred.DrawColor.B = 255;
+	ModOptionRightArrows[OptionIndex].bDisabled = 0;
+	ModOptionRightArrows[OptionIndex].Blurred.DrawColor.R = 255;
+	ModOptionRightArrows[OptionIndex].Blurred.DrawColor.G = 255;
+	ModOptionRightArrows[OptionIndex].Blurred.DrawColor.B = 255;
+}
+
 simulated function AddModOptionValue(int OptionIndex, string Value)
 {
 	if(OptionIndex < 0 || OptionIndex >= NUM_MOD_OPTIONS)
@@ -146,12 +185,9 @@ simulated function AddModOptionValue(int OptionIndex, string Value)
 	ModOptions[OptionIndex].Items[ModOptions[OptionIndex].Items.Length] = Value;
 }
 
-simulated function AddEnumOption(int OptionIndex, string LabelText, string PipeSeparatedValues, int Current, optional bool bHideArrows)
+simulated function AddModOptionValues(int OptionIndex, array<string> Values)
 {
-	local string RemainingValues;
-	local string OptionValue;
-	local int SeparatorIndex;
-	local int SelectedItem;
+	local int i;
 
 	if(OptionIndex < 0 || OptionIndex >= NUM_MOD_OPTIONS)
 	{
@@ -159,59 +195,23 @@ simulated function AddEnumOption(int OptionIndex, string LabelText, string PipeS
 		return;
 	}
 
-	RemainingValues = PipeSeparatedValues;
-	while(Len(RemainingValues) > 0)
-	{
-		SeparatorIndex = InStr(RemainingValues, "|");
-		if(SeparatorIndex >= 0)
-		{
-			OptionValue = Left(RemainingValues, SeparatorIndex);
-			RemainingValues = Mid(RemainingValues, SeparatorIndex + 1);
-		}
-		else
-		{
-			OptionValue = RemainingValues;
-			RemainingValues = "";
-		}
+	for(i = 0; i < Values.Length; ++i)
+		AddModOptionValue(OptionIndex, Values[i]);
+}
 
-		if(OptionValue == "")
-		{
-			Warn("Empty enum value for mod option" @ OptionIndex);
-			return;
-		}
-	}
+simulated function AddModOption(int OptionIndex, string LabelText, int Current, array<string> Values, optional bool bHideArrows)
+{
+	local int i;
+	BeginModOption(OptionIndex, LabelText, Current, bHideArrows);
 
-	if(PipeSeparatedValues == "")
+	if(OptionIndex < 0 || OptionIndex >= NUM_MOD_OPTIONS)
 	{
-		Warn("No enum values provided for mod option" @ OptionIndex);
+		Warn("Invalid mod option index:" @ OptionIndex);
 		return;
 	}
 
-	BeginModOption(OptionIndex, LabelText, Current, bHideArrows);
-	RemainingValues = PipeSeparatedValues;
-	while(Len(RemainingValues) > 0)
-	{
-		SeparatorIndex = InStr(RemainingValues, "|");
-		if(SeparatorIndex >= 0)
-		{
-			OptionValue = Left(RemainingValues, SeparatorIndex);
-			RemainingValues = Mid(RemainingValues, SeparatorIndex + 1);
-		}
-		else
-		{
-			OptionValue = RemainingValues;
-			RemainingValues = "";
-		}
-
-		AddModOptionValue(OptionIndex, OptionValue);
-	}
-
-	SelectedItem = Current;
-	if(SelectedItem < 0)
-		SelectedItem = 0;
-	else if(SelectedItem >= ModOptions[OptionIndex].Items.Length)
-		SelectedItem = ModOptions[OptionIndex].Items.Length - 1;
-	ModOptions[OptionIndex].Current = SelectedItem;
+	for(i = 0; i < Values.Length; ++i)
+		AddModOptionValue(OptionIndex, Values[i]);
 }
 
 simulated function PopulateSelectedModOptions()
@@ -260,7 +260,7 @@ simulated function ChangeModOption(int OptionIndex, int Delta)
 
 	ModOptions[OptionIndex].Current = NewItem;
 	if(ActiveModMenuClass != None)
-		ActiveModMenuClass.static.OnModOptionChanged(OptionIndex, NewItem);
+		ActiveModMenuClass.static.OnModOptionChanged(self, OptionIndex, NewItem, ModOptions[OptionIndex].Items[NewItem]);
 }
 
 simulated function OnModOptionLeft()

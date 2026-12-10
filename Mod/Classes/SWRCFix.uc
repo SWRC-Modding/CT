@@ -30,7 +30,6 @@ var() config bool    EnableEditorSelectionFix;
 var() config bool    EditorLoadMRUOnStart;
 var() config bool    DisableWindowPositionVerification;
 
-var transient string LoadedNativeModNames;
 var transient array<ModOptionsMenuRegistration> ModOptionsMenuRegistry;
 
 var FunctionOverride CTPlayerEndZoomOverride;
@@ -54,15 +53,6 @@ simulated function RegisterModOptionsMenu(string ModName, class<NativeModBase> M
 	{
 		Warn("Cannot register mod options without a mod name and menu class");
 		return;
-	}
-
-	for(i = 0; i < ModOptionsMenuRegistry.Length; ++i)
-	{
-		if(ModOptionsMenuRegistry[i].ModName ~= ModName)
-		{
-			ModOptionsMenuRegistry[i].MenuClass = MenuClass;
-			return;
-		}
 	}
 
 	ModOptionsMenuRegistry.Length = ModOptionsMenuRegistry.Length + 1;
@@ -113,6 +103,8 @@ event InitScript()
 
 	MPPawnSetHudArmTextureOverride = new class'FunctionOverride';
 	MPPawnSetHudArmTextureOverride.Init(class'MPPawn', 'SetHudArmTexture', self, 'MPPawnSetHudArmTexture');
+
+	RegisterModOptionsMenu("SWRCFix", class'SWRCFixMenu');
 }
 
 simulated function MPPawnSetHudArmTexture(Weapon Weapon)

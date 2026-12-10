@@ -14,7 +14,7 @@ event InitScript()
 		return;
 	}
 
-	ModLoader.RegisterModOptionsMenu("TestMod", class'TestModMenu');
+	ModLoader.RegisterModOptionsMenu("Test Mod", class'TestModMenu');
 }
 
 cpptext

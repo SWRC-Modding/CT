@@ -8,27 +8,6 @@ USWRCFix* USWRCFix::Instance = NULL;
 UBOOL USWRCFix::RenderingReady = 0;
 static UBOOL NativePluginsInitialized = 0;
 
-static void SetLoadedNativeModNames(const TArray<FString>& NativeMods)
-{
-	FString SerializedNames;
-
-	for(INT i = 0; i < NativeMods.Num(); ++i)
-	{
-		if(i > 0)
-			SerializedNames += "|";
-
-		SerializedNames += NativeMods[i];
-	}
-
-	UStrProperty* Property = FindField<UStrProperty>(USWRCFix::Instance->GetClass(), "LoadedNativeModNames");
-	if(!Property)
-	{
-		debugf(NAME_Error, "SWRCFix LoadedNativeModNames property not found");
-		return;
-	}
-
-	*reinterpret_cast<FString*>(Property->GetAddress(USWRCFix::Instance, 0)) = SerializedNames;
-}
 
 static void InitializeNativePlugins()
 {
@@ -77,8 +56,6 @@ static void InitializeNativePlugins()
 			}
 		}
 	}
-
-	SetLoadedNativeModNames(LoadedMods);
 }
 
 void CDECL InitSWRCFix(void)

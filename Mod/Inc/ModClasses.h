@@ -68,8 +68,7 @@ public:
     BITFIELD EnableEditorSelectionFix:1;
     BITFIELD EditorLoadMRUOnStart:1;
     BITFIELD DisableWindowPositionVerification:1;
-    FStringNoInit LoadedNativeModNames GCC_PACK(4);
-    TArrayNoInit<FModOptionsMenuRegistration> ModOptionsMenuRegistry;
+    TArrayNoInit<FModOptionsMenuRegistration> ModOptionsMenuRegistry GCC_PACK(4);
     class UFunctionOverride* CTPlayerEndZoomOverride;
     class UFunctionOverride* CTPlayerResetFOVOverride;
     class UFunctionOverride* PlayerControllerShakeViewOverride;

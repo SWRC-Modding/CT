@@ -44,6 +44,12 @@ struct MOD_API FMPPawnHudArmsShaderPair
     class UMaterial* HudArms;
 };
 
+struct MOD_API FModOptionsMenuRegistration
+{
+    FStringNoInit ModName;
+    class UClass* MenuClass;
+};
+
 
 class MOD_API USWRCFix : public UObject
 {
@@ -62,7 +68,8 @@ public:
     BITFIELD EnableEditorSelectionFix:1;
     BITFIELD EditorLoadMRUOnStart:1;
     BITFIELD DisableWindowPositionVerification:1;
-    class UFunctionOverride* CTPlayerEndZoomOverride GCC_PACK(4);
+    TArrayNoInit<FModOptionsMenuRegistration> ModOptionsMenuRegistry GCC_PACK(4);
+    class UFunctionOverride* CTPlayerEndZoomOverride;
     class UFunctionOverride* CTPlayerResetFOVOverride;
     class UFunctionOverride* PlayerControllerShakeViewOverride;
     class UFunctionOverride* WeaponSetWeapFOVOverride;

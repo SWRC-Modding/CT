@@ -9,6 +9,11 @@ struct MPPawnHudArmsShaderPair{
 	var Material HudArms;
 };
 
+struct ModOptionsMenuRegistration{
+	var string ModName;
+	var class<ModMenuBase> MenuClass;
+};
+
 var() config array<MPPawnHudArmsShaderPair> MPCloneHudArmsShaders;
 var() config array<MPPawnHudArmsShaderPair> MPTrandoHudArmsShaders;
 
@@ -25,6 +30,8 @@ var() config bool    EnableEditorSelectionFix;
 var() config bool    EditorLoadMRUOnStart;
 var() config bool    DisableWindowPositionVerification;
 
+var transient array<ModOptionsMenuRegistration> ModOptionsMenuRegistry;
+
 var FunctionOverride CTPlayerEndZoomOverride;
 var FunctionOverride CTPlayerResetFOVOverride;
 
@@ -37,6 +44,35 @@ var FunctionOverride MenuBaseOverlayMenuClassOverride;
 var FunctionOverride MenuBaseGotoMenuClassOverride;
 
 var FunctionOverride MPPawnSetHudArmTextureOverride;
+
+simulated function RegisterModOptionsMenu(string ModName, class<ModMenuBase> MenuClass)
+{
+	local int i;
+
+	if(ModName == "" || MenuClass == None)
+	{
+		Warn("Cannot register mod options without a mod name and menu class");
+		return;
+	}
+
+	ModOptionsMenuRegistry.Length = ModOptionsMenuRegistry.Length + 1;
+	i = ModOptionsMenuRegistry.Length - 1;
+	ModOptionsMenuRegistry[i].ModName = ModName;
+	ModOptionsMenuRegistry[i].MenuClass = MenuClass;
+}
+
+simulated function class<ModMenuBase> GetModOptionsMenuClass(string ModName)
+{
+	local int i;
+
+	for(i = 0; i < ModOptionsMenuRegistry.Length; ++i)
+	{
+		if(ModOptionsMenuRegistry[i].ModName ~= ModName)
+			return ModOptionsMenuRegistry[i].MenuClass;
+	}
+
+	return None;
+}
 
 event InitScript()
 {
@@ -67,6 +103,8 @@ event InitScript()
 
 	MPPawnSetHudArmTextureOverride = new class'FunctionOverride';
 	MPPawnSetHudArmTextureOverride.Init(class'MPPawn', 'SetHudArmTexture', self, 'MPPawnSetHudArmTexture');
+
+	RegisterModOptionsMenu("SWRCFix", class'SWRCFixMenu');
 }
 
 simulated function MPPawnSetHudArmTexture(Weapon Weapon)
@@ -227,6 +265,18 @@ event SetFOV(PlayerController Player, float NewFOV)
 	SetViewFOV(Player);
 }
 
+simulated function RestoreModDefaults(PlayerController Player)
+{
+	FpsLimit = 60.0;
+	FOV = 85.0;
+	HudArmsFOVFactor = 1.0;
+	AutoFOV = true;
+	ViewShake = 1.0;
+
+	SaveConfig();
+	SetViewFOV(Player);
+}
+
 // View shake
 
 function PlayerControllerShakeView(float InTime, float SustainTime, float OutTime, float XMag, float YMag, float ZMag, float YawMag, float PitchMag, float Frequency)
@@ -253,6 +303,12 @@ simulated function MenuBaseCallMenuClass(String MenuClassName, optional String A
 
 	if(MenuClassName == "XInterfaceCTMenus.CTGameOptionsPCMenu")
 		MenuClassName = "Mod.ModGameOptionsMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTSoundOptionsPCMenu")
+		MenuClassName = "Mod.ModSoundOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTGraphicsOptionsPCMenu")
+		MenuClassName = "Mod.ModGraphicsOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTControlsOptionsPCMenu")
+		MenuClassName = "Mod.ModControlsOptionsPCMenu";
 
 	Menu = MenuBase(MenuBaseCallMenuClassOverride.CurrentSelf);
 
@@ -265,6 +321,12 @@ simulated function MenuBaseOverlayMenuClass(String MenuClassName, optional Strin
 
 	if(MenuClassName == "XInterfaceCTMenus.CTGameOptionsPCMenu")
 		MenuClassName = "Mod.ModGameOptionsMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTSoundOptionsPCMenu")
+		MenuClassName = "Mod.ModSoundOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTGraphicsOptionsPCMenu")
+		MenuClassName = "Mod.ModGraphicsOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTControlsOptionsPCMenu")
+		MenuClassName = "Mod.ModControlsOptionsPCMenu";
 
 	Menu = MenuBase(MenuBaseOverlayMenuClassOverride.CurrentSelf);
 
@@ -277,6 +339,12 @@ simulated function MenuBaseGotoMenuClass(String MenuClassName, optional String A
 
 	if(MenuClassName == "XInterfaceCTMenus.CTGameOptionsPCMenu")
 		MenuClassName = "Mod.ModGameOptionsMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTSoundOptionsPCMenu")
+		MenuClassName = "Mod.ModSoundOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTGraphicsOptionsPCMenu")
+		MenuClassName = "Mod.ModGraphicsOptionsPCMenu";
+	else if(MenuClassName == "XInterfaceCTMenus.CTControlsOptionsPCMenu")
+		MenuClassName = "Mod.ModControlsOptionsPCMenu";
 
 	Menu = MenuBase(MenuBaseGotoMenuClassOverride.CurrentSelf);
 

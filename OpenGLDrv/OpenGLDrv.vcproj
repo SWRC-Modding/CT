@@ -3,7 +3,7 @@
 	ProjectType="Visual C++"
 	Version="7.10"
 	Name="OpenGLDrv"
-	ProjectGUID="{D7878929-5402-468A-811D-1591523609F3}"
+	ProjectGUID="{2AE6D897-08A4-47F6-93E6-A92896E450BD}"
 	RootNamespace="OpenGLDrv">
 	<Platforms>
 		<Platform
